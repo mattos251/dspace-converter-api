@@ -55,6 +55,7 @@ Códigos:
 - `CONVERSION_FAILED` - Erro durante conversão Python
 - `FILE_TOO_LARGE` - Arquivo excede limite
 - `OUTPUT_VALIDATION_FAILED` - Saída inválida
+- `SERVICE_BUSY` - Limite de conversões simultâneas atingido (HTTP 503, tente novamente)
 - `INTERNAL_ERROR` - Erro interno do servidor
 
 ## 🏗️ Arquitetura
@@ -178,6 +179,7 @@ Também em `src/`: `app.ts` (monta o Fastify), `server.ts` (inicia o servidor), 
 | `PYTHON_BIN` | `python3` (Linux) / `python` (Windows) | Caminho Python |
 | `MAX_FILE_SIZE_MB` | `10` | Tamanho máximo upload |
 | `CONVERSION_TIMEOUT_MS` | `60000` | Timeout motor Python (ms) |
+| `MAX_CONCURRENT_CONVERSIONS` | `2` | Conversões Python simultâneas; acima disso a API responde `503 SERVICE_BUSY` |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origens CORS, separadas por vírgula |
 | `LOG_LEVEL` | `info` | Nível de log: `debug`, `info`, `warn`, `error` ou `silent` |
 
@@ -205,14 +207,16 @@ CORS_ORIGIN=http://localhost:5173,http://localhost:5500
 5. **Tamanho** - Limita upload ao valor de `MAX_FILE_SIZE_MB` (padrão 10MB)
 6. **Formato** - Valida apenas XML com estrutura DSpace 5
 
-### Boas Práticas em Produção
+### Recomendações para produção
 
-- ✅ HTTPS obrigatório
-- ✅ CORS com whitelist de domínios específicos
-- ✅ Rate limiting por IP
-- ✅ Monitoramento de conversões falhadas
-- ✅ Logs estruturados (Pino)
-- ✅ Sem exposição pública sem autenticação
+Estes pontos **não estão implementados** no código. Antes de expor a API fora de uma rede confiável, é preciso resolvê-los:
+
+- **HTTPS:** a API responde em HTTP. Coloque-a atrás de um proxy reverso com TLS (ex.: Nginx ou Caddy).
+- **Autenticação:** não há autenticação. Qualquer cliente que alcance `/api/v1/conversions` consegue converter arquivos.
+- **Rate limiting:** não há limite de requisições por IP. `@fastify/rate-limit` é uma opção.
+- **Monitoramento:** os logs saem em JSON (Pino), mas não há métricas nem alertas.
+
+Já disponível: CORS restrito pela variável `CORS_ORIGIN`, e logs estruturados com nível configurável por `LOG_LEVEL`.
 
 ## 📝 Scripts
 
@@ -254,7 +258,25 @@ run_conversion.py
   └─ Retorna exit code 0 (sucesso) ou 1 (erro)
 ```
 
+## 🐳 Docker
+
+```bash
+docker build -t dspace-converter-api .
+docker run --rm -p 3000:3000 --env-file .env dspace-converter-api
+```
+
+A imagem usa build em dois estágios, roda com o usuário `node` (sem root), inclui o Python 3 e tem healthcheck em `/health`. O `.env` não entra na imagem (`.dockerignore`); passe as variáveis com `--env-file` ou `-e`. Dentro do contêiner, `PYTHON_BIN` já vem como `python3`.
+
 ## 🧪 Testando
+
+### Testes automatizados
+
+```bash
+npm test                                          # API, validador, engine e storage (Vitest)
+python -m unittest discover -s tests/python -v    # Conversores Python (Python 3.10+, sem dependências)
+```
+
+Os testes Python usam o fixture `tests/fixtures/input-forms.xml`, um DSpace 5 com os tipos de campo descontinuados.
 
 ### Com curl
 
@@ -301,8 +323,15 @@ dspace-converter-api/
 │   ├── base_converter.py
 │   ├── forms_converter.py
 │   └── item_submission_converter.py
+├── tests/
+│   ├── api/                   # Rotas HTTP (app.inject, sem subir servidor)
+│   ├── unit/                  # Validador, engine, storage, config e caso de uso
+│   ├── python/                # Conversores Python (unittest)
+│   └── fixtures/              # input-forms.xml de exemplo
 ├── dist/                      # Saída compilada (TypeScript)
 ├── .env                     # Configuração (git-ignored)
+├── Dockerfile                 # Imagem de produção (build em dois estágios)
+├── .dockerignore
 ├── package.json
 ├── tsconfig.json
 └── README.md

@@ -19,12 +19,14 @@ describe('loadConfig', () => {
     const config = loadConfig({
       PORT: '4000',
       MAX_FILE_SIZE_MB: '2.5',
+      MAX_CONCURRENT_CONVERSIONS: '4',
       CORS_ORIGIN: 'http://a.com, http://b.com',
       LOG_LEVEL: 'debug',
     });
 
     expect(config.port).toBe(4000);
     expect(config.maxFileSizeBytes).toBe(2.5 * 1024 * 1024);
+    expect(config.maxConcurrentConversions).toBe(4);
     expect(config.corsOrigins).toEqual(['http://a.com', 'http://b.com']);
     expect(config.logLevel).toBe('debug');
   });

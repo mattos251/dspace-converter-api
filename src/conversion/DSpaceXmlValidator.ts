@@ -9,9 +9,9 @@ export class DSpaceXmlValidator {
     /<script/i,
     /<iframe/i,
     /javascript:/i,
-    /on\w+\s*=/i, // onclick, onload, etc
-    /eval\s*\(/i,
-    /base64/i,
+    /\son\w+\s*=/i, // atributos de evento (onclick, onload), precedidos de espaço para não casar com "conversion="
+    /\beval\s*\(/i, // \b evita casar com "retrieval("
+    /data:[^,]*;base64,/i, // payload embutido, não a palavra "base64" em um texto
   ];
 
   static validate(content: Buffer, filename: string): void {
@@ -59,7 +59,7 @@ export class DSpaceXmlValidator {
 
   private static validateDSpaceStructure(xml: string): void {
     // Aceita qualquer root, mas valida presença de elementos DSpace 5
-    if (!/<form-definitions/.test(xml) && !/<form\b/.test(xml)) {
+    if (!/<form-definitions/.test(xml) && !/<form[\s>/]/.test(xml)) {
       throw new InvalidFileError(
         'O XML não contém estrutura DSpace 5 esperada. Não encontrou <form-definitions> ou <form>.',
       );

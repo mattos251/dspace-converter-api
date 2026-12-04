@@ -24,6 +24,7 @@ export function buildApp(config: AppConfig) {
     pythonBin: config.pythonBin,
     scriptPath: fileURLToPath(new URL('../python/run_conversion.py', import.meta.url)),
     timeoutMs: config.conversionTimeoutMs,
+    maxConcurrent: config.maxConcurrentConversions,
     logger: app.log,
   });
   const useCase = new ConvertDspaceFiles(new LocalTemporaryStorage(), engine, new ZipArchiveService());

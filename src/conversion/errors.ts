@@ -26,3 +26,9 @@ export class OutputValidationError extends AppError {
     super(message, 'OUTPUT_VALIDATION_FAILED', 500);
   }
 }
+
+export class ServiceBusyError extends AppError {
+  constructor(message = 'O servidor está ocupado com outras conversões. Tente novamente em instantes.') {
+    super(message, 'SERVICE_BUSY', 503);
+  }
+}

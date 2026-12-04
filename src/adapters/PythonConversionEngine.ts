@@ -4,22 +4,32 @@ import { resolve } from 'node:path';
 
 import type { FastifyBaseLogger } from 'fastify';
 import type { IConversionEngine } from '../conversion/ports.js';
-import { ConversionError } from '../conversion/errors.js';
+import { ConversionError, ServiceBusyError } from '../conversion/errors.js';
 
 interface PythonConversionEngineOptions {
   pythonBin: string;
   scriptPath: string;
   timeoutMs: number;
+  maxConcurrent: number;
   logger: FastifyBaseLogger;
 }
 
 export class PythonConversionEngine implements IConversionEngine {
+  private activeConversions = 0;
+
   constructor(private readonly options: PythonConversionEngineOptions) {}
 
   execute(
     inputPath: string,
     outputDirectory: string,
   ): Promise<void> {
+    // Recusa em vez de enfileirar: a fila cresceria sem limite sob carga
+    if (this.activeConversions >= this.options.maxConcurrent) {
+      this.options.logger.warn({ maxConcurrent: this.options.maxConcurrent }, 'Limite de conversões simultâneas atingido');
+      return Promise.reject(new ServiceBusyError());
+    }
+    this.activeConversions++;
+
     return new Promise((resolvePromise, reject) => {
       const scriptPath = resolve(this.options.scriptPath);
 
@@ -43,6 +53,7 @@ export class PythonConversionEngine implements IConversionEngine {
 
         settled = true;
         clearTimeout(timeout);
+        this.activeConversions--;
 
         if (error) {
           reject(error);

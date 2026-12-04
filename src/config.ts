@@ -6,6 +6,7 @@ export interface AppConfig {
   pythonBin: string;
   maxFileSizeBytes: number;
   conversionTimeoutMs: number;
+  maxConcurrentConversions: number;
   corsOrigins: string[];
   logLevel: string;
 }
@@ -18,6 +19,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pythonBin: env.PYTHON_BIN ?? (process.platform === 'win32' ? 'python' : 'python3'),
     maxFileSizeBytes: Math.floor(positiveNumber(env, 'MAX_FILE_SIZE_MB', 10) * MB),
     conversionTimeoutMs: positiveNumber(env, 'CONVERSION_TIMEOUT_MS', 60_000),
+    maxConcurrentConversions: Math.max(1, Math.floor(positiveNumber(env, 'MAX_CONCURRENT_CONVERSIONS', 2))),
     corsOrigins: (env.CORS_ORIGIN ?? 'http://localhost:5173')
       .split(',')
       .map((origin) => origin.trim())
