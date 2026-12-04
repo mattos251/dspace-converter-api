@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<input-forms>
+  <form-definitions>
+    <form name="Thesis">
+      <page number="1">
+        <field>
+          <dc-schema>dc</dc-schema>
+          <dc-element>contributor</dc-element>
+          <dc-qualifier>advisor</dc-qualifier>
+          <repeatable>true</repeatable>
+          <label>Orientador</label>
+          <input-type>twobox</input-type>
+          <hint>Nome do orientador</hint>
+          <required>Informe o orientador</required>
+        </field>
+        <field>
+          <dc-element>subject</dc-element>
+          <dc-qualifier></dc-qualifier>
+          <repeatable>false</repeatable>
+          <label>Assunto</label>
+          <input-type>checkbox</input-type>
+          <input-type>onebox</input-type>
+          <hint>Area</hint>
+          <required></required>
+        </field>
+        <field>
+          <dc-element>type</dc-element>
+          <repeatable>false</repeatable>
+          <label>Tipo</label>
+          <input-type>series</input-type>
+          <hint>Serie</hint>
+          <required></required>
+        </field>
+      </page>
+      <page number="2">
+        <field>
+          <dc-element>language</dc-element>
+          <repeatable>false</repeatable>
+          <label>Idioma</label>
+          <input-type>qualdrop_value</input-type>
+          <hint>Idioma do trabalho</hint>
+          <required></required>
+        </field>
+      </page>
+    </form>
+    <form name="td">
+      <page number="1">
+        <field>
+          <dc-element>title</dc-element>
+          <repeatable>false</repeatable>
+          <label>Titulo</label>
+          <input-type>onebox</input-type>
+          <hint>Titulo</hint>
+          <required>Informe o titulo</required>
+        </field>
+      </page>
+    </form>
+  </form-definitions>
+  <form-value-pairs>
+    <value-pairs value-pairs-name="langs" dc-term="language">
+      <pair><displayed-value>Portugues</displayed-value><stored-value>pt</stored-value></pair>
+    </value-pairs>
+  </form-value-pairs>
+  <form-map>
+    <name-map collection-handle="123456789/1" form-name="Thesis"/>
+    <name-map collection-handle="default" form-name="td"/>
+    <name-map collection-handle="123456789/2" form-name="Inexistente"/>
+  </form-map>
+</input-forms>
