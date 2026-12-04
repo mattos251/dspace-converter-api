@@ -310,9 +310,9 @@ def main():
     import sys
     
     if len(sys.argv) < 4:
-        print("Uso: python converter_inputsubmission_to_itemsubmission.py <submission_forms.xml> <input_forms.xml> <output_item_submission.xml>")
+        print("Uso: python item_submission_converter.py <submission_forms.xml> <input_forms.xml> <output_item_submission.xml>")
         print("\nExemplo:")
-        print("  python converter_inputsubmission_to_itemsubmission.py output/submission-forms.xml forms-dspace5/input-forms.xml output/item-submission.xml")
+        print("  python item_submission_converter.py output/submission-forms.xml forms-dspace5/input-forms.xml output/item-submission.xml")
         sys.exit(1)
     
     submission_forms_path = Path(sys.argv[1])

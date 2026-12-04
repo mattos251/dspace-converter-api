@@ -8,7 +8,13 @@ import type { IArchiveService, IConversionEngine } from '../../src/conversion/po
 import { LocalTemporaryStorage } from '../../src/adapters/LocalTemporaryStorage.js';
 
 const validXml = Buffer.from(
-  '<?xml version="1.0"?><input-forms><form-definitions /></input-forms>',
+  [
+    '<?xml version="1.0"?>',
+    '<input-forms>',
+    '<form-definitions><form name="td"><page number="1" /></form></form-definitions>',
+    '<form-map><name-map collection-handle="default" form-name="td" /></form-map>',
+    '</input-forms>',
+  ].join('\n'),
 );
 const workspaces: string[] = [];
 

@@ -232,9 +232,9 @@ def main():
     import sys
     
     if len(sys.argv) < 3:
-        print("Uso: python converter_inputforms_to_submissionforms.py <input_forms.xml> <output_submission_forms.xml>")
+        print("Uso: python forms_converter.py <input_forms.xml> <output_submission_forms.xml>")
         print("\nExemplo:")
-        print("  python converter_inputforms_to_submissionforms.py forms-dspace5/input-forms.xml output/submission-forms.xml")
+        print("  python forms_converter.py forms-dspace5/input-forms.xml output/submission-forms.xml")
         sys.exit(1)
     
     source_path = Path(sys.argv[1])
