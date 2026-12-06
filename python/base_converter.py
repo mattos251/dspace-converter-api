@@ -25,7 +25,9 @@ class BaseConverter:
     def parse_xml_file(self, path: Path) -> ET.Element:
         """Parse arquivo XML"""
         try:
-            tree = ET.parse(path)
+            # Mantém os comentários para que blocos desativados sejam preservados na saída
+            parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+            tree = ET.parse(path, parser=parser)
             return tree.getroot()
         except ET.ParseError as e:
             raise ValueError(f"Erro ao parsear XML: {e}")

@@ -116,6 +116,37 @@ class FormsConverterTest(unittest.TestCase):
         self.assertEqual(field.find("input-type").text, "dropdown")
         self.assertIn("[CONVERTIDO DE CHECKBOX]", field.find("hint").text)
 
+    def test_comentarios_de_campos_e_value_pairs_sao_preservados(self):
+        source_xml = """<?xml version="1.0"?>
+<input-forms>
+  <form-definitions>
+    <form name="Teste">
+      <page number="1">
+        <field>
+          <dc-element>title</dc-element>
+          <input-type>onebox</input-type>
+        </field>
+        <!-- <field><dc-element>publisher</dc-element></field> -->
+      </page>
+    </form>
+  </form-definitions>
+  <form-value-pairs>
+    <!-- <value-pairs value-pairs-name="common_ies" dc-term="publisher"/> -->
+    <value-pairs value-pairs-name="ativo" dc-term="type"/>
+  </form-value-pairs>
+</input-forms>
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input-forms.xml"
+            destination = Path(tmp) / "submission-forms.xml"
+            source.write_text(source_xml, encoding="utf-8")
+            InputFormsToSubmissionFormsConverter().convert(source, destination)
+            output = destination.read_text(encoding="utf-8")
+
+        self.assertIn("<!-- <field><dc-element>publisher</dc-element></field> -->", output)
+        self.assertIn('<!-- <value-pairs value-pairs-name="common_ies" dc-term="publisher"/> -->', output)
+        self.assertEqual(ET.fromstring(output).find(".//row/field/dc-element").text, "title")
+
 
 if __name__ == "__main__":
     unittest.main()

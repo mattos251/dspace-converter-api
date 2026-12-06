@@ -101,6 +101,8 @@ class InputFormsToSubmissionFormsConverter(BaseConverter):
     
     def copy_element(self, source_elem: ET.Element) -> ET.Element:
         """Cria uma cópia de um elemento XML"""
+        if source_elem.tag is ET.Comment:
+            return ET.Comment(source_elem.text)
         new_elem = ET.Element(source_elem.tag, source_elem.attrib)
         new_elem.text = source_elem.text
         new_elem.tail = source_elem.tail
@@ -143,21 +145,31 @@ class InputFormsToSubmissionFormsConverter(BaseConverter):
         pages = source_form.findall("page")
         self.log(f"  Páginas encontradas: {len(pages)}")
         
-        for page in pages:
+        for child in source_form:
+            if child.tag is ET.Comment:
+                destination_form.append(ET.Comment(child.text))
+                continue
+            if child.tag != "page":
+                continue
+
+            page = child
             page_number = page.get("number", "1")
             
             # Adicionar comentário de página para referência
             page_comment = ET.Comment(f" page{page_number} ")
             destination_form.append(page_comment)
             
-            # Converter campos em rows
+            # Converter campos em rows, preservando comentários na ordem original
             fields = page.findall("field")
             self.log(f"  Página {page_number}: {len(fields)} campos")
             
-            for field in fields:
-                row = ET.SubElement(destination_form, "row")
-                converted_field = self.convert_field(field)
-                row.append(converted_field)
+            for item in page:
+                if item.tag is ET.Comment:
+                    destination_form.append(ET.Comment(item.text))
+                elif item.tag == "field":
+                    row = ET.SubElement(destination_form, "row")
+                    converted_field = self.convert_field(item)
+                    row.append(converted_field)
         
         self.converted_forms_count += 1
         return destination_form
@@ -190,9 +202,12 @@ class InputFormsToSubmissionFormsConverter(BaseConverter):
         forms = form_definitions.findall("form")
         self.log(f"Formulários encontrados: {len(forms)}")
         
-        for source_form in forms:
-            converted_form = self.convert_form(source_form)
-            output_definitions.append(converted_form)
+        for child in form_definitions:
+            if child.tag is ET.Comment:
+                output_definitions.append(ET.Comment(child.text))
+            elif child.tag == "form":
+                converted_form = self.convert_form(child)
+                output_definitions.append(converted_form)
         
         # Copiar form-value-pairs se existir (pares de valores usados em dropdowns)
         value_pairs = source_root.find("form-value-pairs")
